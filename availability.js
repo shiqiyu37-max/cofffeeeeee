@@ -1,91 +1,33 @@
 (() => {
   'use strict';
-  const unavailable = new Set(['item-12']);
-  const isSoldOut = id => unavailable.has(id);
-  window.HaishiStock = {isSoldOut};
-  (window.HAISHI_DATA || []).forEach(p => { if (isSoldOut(p.id)) p.soldOut = true; });
-
-  const style = document.createElement('style');
-  style.id = 'haishi-stock-style';
-  style.textContent = `
-    .is-sold-out{cursor:default!important;position:relative;opacity:1!important}
-    .is-sold-out .bean-art,.is-sold-out .cover-button{position:relative}
-    .is-sold-out .bean-art>img,.is-sold-out .cover-button>img,
-    .related-card.is-sold-out>img,.catalog-row.is-sold-out>img{filter:grayscale(1);opacity:.52}
-    .is-sold-out .scene-notes,.is-sold-out .scene-extension{display:none}
-    .is-sold-out:hover,.is-sold-out:active,
-    .is-sold-out:hover .bean-art,.is-sold-out:hover img{transform:none!important;translate:none!important}
-    .is-sold-out .bean-name,.is-sold-out .bean-price,.is-sold-out .card-flavor,
-    .is-sold-out .card-title,.is-sold-out .flavor-tags{color:#858783!important}
-    .is-sold-out .detail-arrow,.is-sold-out .gallery-edition i{visibility:hidden}
-    .is-sold-out button,.is-sold-out a{cursor:default!important}
-    .is-sold-out .add-btn{background:#e7e8e5;color:#757871;box-shadow:none}
-    .stock-watermark{position:absolute;left:50%;top:50%;z-index:5;
-      display:block;transform:translate(-50%,-50%) rotate(-12deg);
-      padding:.19em .30em .23em .48em;border:2px solid currentColor;
-      border-radius:3px;color:rgba(88,92,87,.70);background:rgba(255,255,255,.73);
-      font:600 clamp(27px,3.2vw,46px)/1.25 sans-serif;letter-spacing:.23em;
-      white-space:nowrap;pointer-events:none;user-select:none}
-    .bean-art .stock-watermark{left:calc(50% + 18px)}
-    .catalog-row.is-sold-out{color:#81867e}
-    .stock-status{display:inline-block;margin-left:12px;padding:4px 9px;
-      border:1px solid #c9ccc6;border-radius:4px;color:#787e73;
-      font:500 13px/1.4 sans-serif;letter-spacing:.08em;vertical-align:middle}
-    .stock-unavailable-button{background:#e7e8e5!important;color:#757871!important;
-      box-shadow:none!important;cursor:default!important;opacity:1!important}
-    @media(max-width:600px){.stock-watermark{font-size:30px}.stock-status{font-size:12px}}
-  `;
+  const retired = window.HAISHI_RETIRED || {'item-06':'满庭芳','item-12':'贝多芬','item-16':'白露吟','item-19':'奥塔金选','item-21':'橘山行','item-22':'绯莓集','item-24':'桃白','item-26':'桃酪','item-28':'紫岛'};
+  const node = document.getElementById('catalog-data');
+  let products = window.HAISHI_DATA || [];
+  if (!products.length && node) { try { products = JSON.parse(node.textContent); } catch (_) {} }
+  const unavailable = new Set([...Object.keys(retired), ...products.filter(p=>p.soldOut).map(p=>p.id)]);
+  const nameOf = id => retired[id] || products.find(p=>p.id===id)?.name || '此款';
+  const statusOf = id => retired[id] ? '已下架' : '已售罄';
+  window.HaishiStock = {isSoldOut:id=>unavailable.has(id),isRetired:id=>Boolean(retired[id]),ids:[...unavailable]};
+  const style=document.createElement('style');
+  style.textContent='.is-sold-out{position:relative;cursor:default!important}.is-sold-out img{filter:grayscale(1);opacity:.5}.stock-watermark{position:absolute;inset:40% auto auto 50%;transform:translateX(-50%) rotate(-10deg);padding:.2em .4em;border:2px solid currentColor;color:#777;background:#ffffffe8;font:600 28px/1.3 sans-serif;white-space:nowrap;pointer-events:none}.stock-unavailable-button{background:#e7e8e5!important;color:#757871!important;box-shadow:none!important;cursor:default!important}';
   document.head.append(style);
-
-  function disable(element) {
-    element.setAttribute('aria-disabled', 'true');
-    element.setAttribute('tabindex', '-1');
-    if ('disabled' in element) element.disabled = true;
-    if (element.tagName === 'A') element.removeAttribute('href');
-  }
-  function markCard(card) {
-    if (card.classList.contains('is-sold-out')) return;
-    card.classList.add('is-sold-out');
-    card.setAttribute('aria-label', '贝多芬，已售罄');
-    card.setAttribute('aria-disabled', 'true');
-    if (card.matches('button,a')) disable(card);
-    card.querySelectorAll('button,a,input,select').forEach(disable);
-    if (card.matches('.catalog-row')) {
-      const name = card.querySelector('.catalog-name');
-      if (name) name.append(' · 已售罄');
-      return;
-    }
-    const art = card.querySelector('.bean-art,.cover-button') || card;
-    const label = document.createElement('span');
-    label.className = 'stock-watermark'; label.textContent = '售罄';
-    label.setAttribute('aria-hidden', 'true'); art.append(label);
-    card.querySelectorAll('.gallery-hint,.add-btn').forEach(e => {e.textContent = '已售罄';});
-  }
-  function refresh() {
-    document.querySelectorAll('.product-card[data-product="item-12"],.bean-card[data-id="item-12"],.catalog-row[data-id="item-12"]').forEach(markCard);
-    document.querySelectorAll('.related-card[href*="item-12.html"]').forEach(markCard);
-    document.querySelectorAll('[data-action="choose"][data-id="item-12"]').forEach(button => {
-      disable(button);button.classList.add('stock-unavailable-button');
-      if (button.textContent !== '已售罄') button.textContent = '已售罄';
-    });
-    if (document.body.dataset.productId === 'item-12') {
-      const heading = document.querySelector('main h1');
-      if (heading && !heading.querySelector('.stock-status')) {
-        const status = document.createElement('span');status.className = 'stock-status';
-        status.textContent = '已售罄';heading.append(status);
-      }
+  const disable = el => {el.setAttribute('aria-disabled','true');el.tabIndex=-1;if('disabled' in el)el.disabled=true;if(el.tagName==='A')el.removeAttribute('href');};
+  function refresh(){
+    for(const id of unavailable){
+      document.querySelectorAll(`.product-card[data-product="${id}"],.bean-card[data-id="${id}"],.catalog-row[data-id="${id}"],.related-card[href*="${id}.html"]`).forEach(card=>{
+        if(card.classList.contains('is-sold-out'))return;
+        card.classList.add('is-sold-out');card.setAttribute('aria-label',nameOf(id)+'，'+statusOf(id));
+        if(card.matches('button,a'))disable(card);card.querySelectorAll('button,a,input,select').forEach(disable);
+        const art=card.querySelector('.bean-art,.cover-button')||card;
+        const mark=document.createElement('span');mark.className='stock-watermark';mark.textContent=statusOf(id);mark.setAttribute('aria-hidden','true');art.append(mark);
+      });
+      document.querySelectorAll(`[data-action="choose"][data-id="${id}"]`).forEach(el=>{disable(el);el.classList.add('stock-unavailable-button');if(el.textContent!==statusOf(id))el.textContent=statusOf(id);});
     }
   }
-  // A capture guard also covers keyboard-generated and delegated clicks.
-  document.addEventListener('click', event => {
-    const target = event.target.closest('.is-sold-out,[data-action][data-id="item-12"],[data-bean-action][data-id="item-12"]');
-    if (target) {event.preventDefault();event.stopImmediatePropagation();}
-  }, true);
-  let pending = false;
-  const observer = new MutationObserver(() => {
-    if (pending) return;pending = true;
-    queueMicrotask(() => {pending = false;refresh();});
-  });
-  observer.observe(document.body, {childList:true,subtree:true});
+  document.addEventListener('click',event=>{
+    const el=event.target.closest('.is-sold-out,[data-action][data-id],[data-bean-action][data-id]');
+    if(el&&(el.classList.contains('is-sold-out')||unavailable.has(el.dataset.id))){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+  let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;refresh();});}).observe(document.body,{childList:true,subtree:true});
   refresh();
 })();

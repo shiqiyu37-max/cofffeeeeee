@@ -11,8 +11,6 @@
   const font=(size,weight=400,hand=false)=>`${weight} ${size}px ${hand?HAND:BODY}`;
   const neutralOriginText=value=>String(value??'').replaceAll('照片中的塔拉珠','塔拉珠地区').replaceAll('产地照片记录了','产地资料记录了').replaceAll('照片记录了耶加雪菲','产地资料记载了耶加雪菲');
   const roastContext={
-    'item-02':'原介绍有“偏深烘焙”描述；本批烘焙度尚未提供。',
-    'item-05':'原介绍有“中深烘焙”描述；本批烘焙度尚未提供。',
     'item-08':'原介绍有“浅烘焙”描述；本批烘焙度尚未提供。'
   };
 

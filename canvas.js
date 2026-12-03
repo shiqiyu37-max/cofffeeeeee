@@ -9,11 +9,11 @@
   const brushColor=p=>({'item-12':'#b58bc7','item-14':'#7ba69c','item-10':'#647393','item-17':'#a7bd70','item-18':'#d79ab0','item-15':'#87bdc5','item-16':'#d6b058','item-11':'#95afa2','item-13':'#ce9279','item-01':'#b58692','item-02':'#a77f59','item-03':'#81baa7','item-04':'#8c9dc3','item-05':'#527792','item-06':'#adb574','item-07':'#7aacc2','item-08':'#c4a15e','item-09':'#d89483'})[p.id]||p.bg;
   function brushRail(p){const n=(Number(p.id.replace('item-',''))-1)%4,id=p.id;return `<svg class="gallery-paint" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="rail-clip-${id}"><rect x="0" y="0" width="100" height="100"/></clipPath><filter id="rail-color-${id}" x="0" y="0" width="100%" height="100%"><feFlood flood-color="${brushColor(p)}" result="pigment"/><feComposite in="pigment" in2="SourceAlpha" operator="in"/></filter></defs><g clip-path="url(#rail-clip-${id})"><image href="assets/brush-atlas.png" x="${-(n%2)*100}" y="${-Math.floor(n/2)*100}" width="200" height="200" filter="url(#rail-color-${id})"/></g></svg>`}
 
-  const ordered=['CRI','HND','JAM','COL','PER','ETH','KEN','RWA','CHN','IDN'];
-  const english={CRI:'Costa Rica',HND:'Honduras',JAM:'Jamaica',COL:'Colombia',PER:'Peru',ETH:'Ethiopia',KEN:'Kenya',RWA:'Rwanda',CHN:'China',IDN:'Indonesia'};
+  const ordered=["HND","SLV","NIC","CRI","PAN","JAM","COL","ETH","KEN","CHN","IDN"];
+  const english={"CRI":"Costa Rica","HND":"Honduras","JAM":"Jamaica","COL":"Colombia","ETH":"Ethiopia","KEN":"Kenya","CHN":"China","IDN":"Indonesia","PAN":"Panama","SLV":"El Salvador","NIC":"Nicaragua"};
   const colors={CRI:'#d9cdf1',HND:'#bfe1ec',JAM:'#cadcfa',COL:'#f2d0dd',PER:'#ebd5ee',ETH:'#d9dcf6',KEN:'#f1d1df',RWA:'#e1c493',CHN:'#cfdfcb',IDN:'#d1e5e8'};
-  const offsets={CRI:[-190,52],HND:[-196,-61],JAM:[150,-27],COL:[196,79],PER:[-126,65],ETH:[-31,-60],KEN:[70,58],RWA:[-75,75],CHN:[202,-36],IDN:[70,55]};
-  const regionOf=code=>['CRI','HND','JAM','COL','PER'].includes(code)?'americas':['ETH','KEN','RWA'].includes(code)?'africa':'asia';
+  const offsets={"CRI":[-170,128],"HND":[-190,-106],"JAM":[152,-70],"COL":[190,112],"ETH":[-31,-60],"KEN":[70,58],"CHN":[202,-36],"IDN":[70,55],"SLV":[-220,-24],"NIC":[-210,53],"PAN":[205,25]};
+  const regionOf=code=>['CRI','HND','JAM','COL','PAN','SLV','NIC'].includes(code)?'americas':['ETH','KEN','RWA'].includes(code)?'africa':'asia';
   const regionBoxes={all:[0,0,1440,560],americas:[110,30,670,510],africa:[665,155,455,345],asia:[925,60,445,370]};
   const requested=new URLSearchParams(location.search).get('origin');let selected=byCode.has(requested)?requested:'all',region=selected==='all'?'all':innerWidth<=600?regionOf(selected):'all',frame;
   const projection=d3.geoEqualEarth().fitExtent([[105,14],[1348,518]],window.HAISHI_LAND),path=d3.geoPath(projection);
