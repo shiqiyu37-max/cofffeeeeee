@@ -51,9 +51,6 @@
     [...section.children].forEach(child=>{if(child!==heading)child.remove();});
     section.insertAdjacentHTML('beforeend',originHtml(p));
     section.dataset.illustrated='true';
-    document.querySelectorAll('.source-credits p').forEach(note=>{
-      if(note.textContent.includes('2026年9月产品资料'))note.textContent='产地与风味资料按供方原始记录整理，实拍范围与来源见图注。黏土主图为风味艺术示意。';
-    });
   }
   if(!document.querySelector('link[data-origin-story-style]')){
     const style=document.createElement('link');style.rel='stylesheet';style.href=siteRoot+'/origin-story.css';style.dataset.originStoryStyle='true';document.head.append(style);
