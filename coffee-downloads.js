@@ -42,7 +42,7 @@
     return result;
   }
 
-  function layout(ctx,p,type){
+  function layout(ctx,p,type,photos={}){
     if(!types[type])throw new Error('未知资料类型');
     const ops=[],bounds=[];let y=76;
     const text=(value,{size=36,weight=400,color='#405644',gap=16,line=56,x=M,width=CW,hand=false}={})=>{
@@ -88,8 +88,19 @@
       for(const [value,labels] of missing)text(labels.join('、')+'：'+value.replace(/。$/,'')+'。',{size:32,line:51,color:'#7e8877'});
     };
     const records=rows=>{for(const row of rows||[]){text(row.label,{size:29,weight:600,line:44,gap:5,color:'#7d8e72'});text(row.value);}};
+    const picture=row=>{
+      const image=photos[row.src],width=Number(image?.naturalWidth||image?.width||row.width),height=Number(image?.naturalHeight||image?.height||row.height);
+      if(!row.src||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new Error('产地照片尺寸缺失');
+      const displayHeight=CW*height/width;
+      y+=14;ops.push({kind:'photo',src:row.src,x:M,y,width:CW,height:displayHeight});y+=displayHeight+17;
+      if(row.caption)text(row.caption,{size:27,line:42,gap:6,color:'#5d7354'});
+      const credit=[row.credit,row.sourceName,row.license].filter(Boolean).join(' · ');
+      if(credit)text('图片来源：'+credit,{size:23,line:36,gap:4,color:'#8a9682'});
+      if(row.sourceUrl)text(row.sourceUrl,{size:21,line:33,gap:18,color:'#98a18f'});
+    };
     const blocks=rows=>{for(const row of rows||[]){
-      if(row.type==='heading')text(row.text,{size:34,weight:600,line:52,gap:8,color:'#58704d'});
+      if(row.type==='photo')picture(row);
+      else if(row.type==='heading')text(row.text,{size:34,weight:600,line:52,gap:8,color:'#58704d'});
       else if(row.type==='steps')for(const [i,value] of (row.items||[]).entries())text(`${i+1}. ${value}`);
       else text(row.text);
     }};
@@ -105,8 +116,9 @@
     if(type==='origin'){
       heading('产地介绍');
       if(p.origin.blocks.length)blocks(p.origin.blocks);else text(p.origin.missingMessage||'本批未提供产地介绍。');
-      const existing=new Set(p.origin.blocks.map(b=>b.text));
-      const extra=p.origin.processNotes.filter(b=>b.type==='steps'||!existing.has(b.text));
+      const blockKey=block=>block.type==='photo'?'photo:'+block.src:block.text;
+      const existing=new Set(p.origin.blocks.map(blockKey));
+      const extra=p.origin.processNotes.filter(b=>b.type==='steps'||!existing.has(blockKey(b)));
       if(extra.length){heading('处理记录');blocks(extra);}
     }else{
       heading('冲煮参数');
@@ -134,7 +146,7 @@
     text('海市咖啡 · 精品咖啡豆',{size:27,line:42,gap:4,color:'#84917b'});
     text('资料按网站公开记录整理 · '+String(p.updatedDate||data.date||'').replaceAll('-','.'),{size:25,line:40,gap:0,color:'#98a18f'});
     const height=Math.ceil(y+60);
-    return{width:W,height,ops,bounds,id:p.id,type,titleY};
+    return{width:W,height,ops,bounds,photos:ops.filter(op=>op.kind==='photo'),id:p.id,type,titleY};
   }
 
   function roundedBox(ctx,x,y,w,h){const r=14;ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();ctx.fill();}
@@ -151,12 +163,26 @@
   async function render(id,type){
     const p=products.get(id);if(!p)throw new Error('暂未找到这款豆的下载资料。');
     await fontsReady(p.name);
+    const photos={};
+    if(type==='origin'){
+      const rows=[...(p.origin.blocks||[]),...(p.origin.processNotes||[])].filter(row=>row.type==='photo');
+      await Promise.all([...new Set(rows.map(row=>row.src))].map(src=>new Promise((resolve,reject)=>{
+        if(!src||/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(src)){reject(new Error('产地照片须使用本站素材路径'));return;}
+        const url=new URL((document.body.dataset.siteRoot||'.')+'/'+src,document.baseURI);
+        if(url.origin!==location.origin){reject(new Error('产地照片须由本站提供'));return;}
+        const image=new Image(),timeout=setTimeout(()=>reject(new Error('产地照片加载超时')),15000);
+        image.onload=()=>{clearTimeout(timeout);photos[src]=image;resolve();};
+        image.onerror=()=>{clearTimeout(timeout);reject(new Error('产地照片未能加载'));};
+        image.src=url.href;
+      })));
+    }
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     if(!ctx)throw new Error('当前浏览器未能生成图片，请换用手机浏览器重试。');
-    const plan=layout(ctx,p,type);canvas.width=plan.width;canvas.height=plan.height;
+    const plan=layout(ctx,p,type,photos);canvas.width=plan.width;canvas.height=plan.height;
     ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.textBaseline='top';
     for(const op of plan.ops){
       if(op.kind==='text'){ctx.font=op.font;ctx.fillStyle=op.color;ctx.fillText(op.text,op.x,op.y);}
+      else if(op.kind==='photo')ctx.drawImage(photos[op.src],op.x,op.y,op.width,op.height);
       else if(op.kind==='box'){ctx.fillStyle=op.color;roundedBox(ctx,op.x,op.y,op.width,op.height);}
       else if(op.kind==='clay')clay(ctx,op);
       else if(op.kind==='rule'){ctx.strokeStyle='#e3e9dd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(op.x,op.y);ctx.lineTo(op.x+op.width,op.y);ctx.stroke();}
