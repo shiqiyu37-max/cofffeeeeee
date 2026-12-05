@@ -82,3 +82,5 @@ html body.leader :is(.equipment-entry small,.leader-gain,.detail-arrow,.wheel-re
 html body.leader :is(.equipment-entry small,.leader-gain,.wheel-result p,.wheel-result small,.wheel-label){font-size:14px;line-height:1.8}
 html body.leader .wheel-buttons button{color:var(--read-link)}
 html body.leader .wheel-buttons button[aria-pressed=true]{background:var(--read-control);color:#fff}
+/* Definition labels must remain readable in both legacy and December templates. */
+html body:not(.leader) :is(dt,.param-label){color:var(--read-muted);font-size:13px;line-height:1.7}
