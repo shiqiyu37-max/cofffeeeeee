@@ -1,0 +1,84 @@
+/* Shared contrast and reading sizes. Keep artwork and decorative clay marks untouched. */
+:root{--read-ink:#304b3a;--read-text:#425b46;--read-muted:#596b52;--read-link:#3e623e;--read-control:#4a653e}
+html body:is(body,[data-site-root],.leader){--muted:#596b52}
+html body:is(body,[data-site-root],.leader) :is(.eyebrow,.origin-line,.echo-origin-en,.detail-trail,.heading-note,.section-number,.guide-label,.section-label,.section-kicker,.card-origin,.card-flavor,.bean-origin,.bean-desc,.origin-index,.origin-count,.result-line,.filter-status,.number-kicker,.sheet-subtitle,.detail-origin,.price-caption,.card-cup,.hero-footnote,.site-footer,.source-credits){color:var(--read-muted)}
+html body:is(body,[data-site-root],.leader) :is(.product-summary,.origin-copy,.recipe-text,.process-note,.brew-usage,.brew-status,.detail-description,.origin-story,.taste-section p,.fold-body p,.learn-intro,.shipping-note){color:var(--read-text)}
+html body:is(body,[data-site-root],.leader) :is(.note,.reference-note,.taste-note,.detail-note,.guide-note,.guide-card .no-numbers,.december-batch-note,.december-scene-fold summary,.retired-label,.origin-photo-note,.origin-photo-source,.photo-caption,.photo figcaption,.photos figcaption,.estate-gallery figcaption,.origin-report figcaption,.origin-report .origin-photo-source,.origin-report .origin-photo-note,.origin-source-link span,.origin-photo-credit,.source-links){color:var(--read-muted)}
+html body:is(body,[data-site-root],.leader) :is(.detail-trail a,.source-credits a,.source-links a,.text-link,.text-button,.copy-recipe,.origin-photo-source a,.origin-source-link a,.photo-more summary,.inspector-links,.related-card small,.site-header nav a){color:var(--read-link)}
+html body:is(body,[data-site-root],.leader) :is(.origin-copy,.recipe-text,.process-note,.detail-description,.origin-story,.taste-section p,.fold-body p,.learn-intro){font-size:16px;line-height:1.9}
+html body:is(body,[data-site-root],.leader) :is(.product-summary,.brew-usage,.brew-status,.detail-facts dd,.facts dd,.guide-card dd,.inspector-origin dd,.inspector-facts dd,.contact-dialog-intro){font-size:15px;line-height:1.85}
+html body:is(body,[data-site-root],.leader) :is(.note,.reference-note,.detail-note,.guide-note,.december-batch-note,.december-scene-fold summary,.retired-label,.heading-note,.guide-label,.sheet-subtitle,.detail-origin,.card-origin,.card-flavor,.card-cup,.result-line,.filter-status,.guide-card .no-numbers,.shipping-note,.source-links,.quantity-row,.eyebrow,.origin-line){font-size:14px;line-height:1.8}
+html body:is(body,[data-site-root],.leader) .taste-note{font-size:14px!important;line-height:1.8}
+html body:is(body,[data-site-root],.leader) :is(.photo figcaption,.photos figcaption,.estate-gallery figcaption,.photo-caption,.origin-photo-note,.origin-photo-source,.source-credits,.origin-source-link span){font-size:13px;line-height:1.8}
+html body:is(body,[data-site-root],.leader) :is(.echo-origin-en,.price-caption,.detail-facts dt,.facts dt,.guide-card dt,.key-facts dt,.card-cup,.bean-hint){font-size:13px;line-height:1.7}
+html body:is(body,[data-site-root],.leader) :is(.section-nav a,.detail-tabs button,.filter-pill,.size-btn,.add-btn,.copy-one,.material-entry,.secondary-btn,.guide-card>a){color:var(--read-link)}
+html body:is(body,[data-site-root],.leader) :is(.section-nav a.current,.detail-tabs button[aria-selected=true]){color:var(--read-ink)}
+html body:is(body,[data-site-root],.leader) :is(.filter-pill[aria-pressed=true],.add-btn.selected,.flavor-notes button[aria-pressed=true]){color:#fff;background:var(--read-control);border-color:var(--read-control)}
+html body:is(body,[data-site-root],.leader) :is(.size-btn,.filter-pill,.size-option,.grind-option){border-color:#829178}
+html body:is(body,[data-site-root],.leader) :is(.size-btn[aria-pressed=true],.size-option:has(input:checked),.grind-option:has(input:checked)){color:var(--read-ink);border-color:#647c57}
+html body:is(body,[data-site-root],.leader) :is(input,textarea)::placeholder{color:var(--read-muted);opacity:1;font-size:14px}
+/* Customer inspector, purchase dialog and selection confirmation. */
+html body:not(.leader) :is(.inspector-eyebrow,.inspector-origin dt,.inspector-facts dt,.inspector-note,.catalog-heading>p,.catalog-heading>span,.catalog-row p,.catalog-row small,.inspector-price small,.dialog-eyebrow,.dialog-product p:last-child,.dialog-note,.grind-help,.grind-prompt,.cart-row p,.cart-spec,.cart-spec span,.cart-grind,.cart-grind small,.cart-bean-facts dt,.shipping-hint,.cart-empty p,.contact-steps,.contact-dialog-intro,.qr-pending,.size-option small,.size-option .size-weight){color:var(--read-muted);font-size:14px;line-height:1.8}
+html body:not(.leader) :is(.cart-bean-facts dd,.site-dialog legend,.grind-option,.quantity-row,.cart-remove,.cart-row-total,.cart-total){color:var(--read-ink)}
+html body:not(.leader) :is(.cart-bean-facts dd,.grind-option,.quantity-row,.cart-remove,.cart-grind small,.cart-row-total small){font-size:14px;line-height:1.75}
+html body:not(.leader) :is(.clay-button,.inspect-choose){background:var(--read-control);color:#fff;border-color:var(--read-control)}
+html body:not(.leader) :is(.sheet-close,.dialog-close,.basket-button){color:var(--read-ink)}
+html body:not(.leader) :is(.cart-draft textarea,.cart-draft summary){font-size:14px;color:var(--read-text);line-height:1.8}
+html body:not(.leader) :is(.site-toast,.toast.show){color:#fff;background:#3b5b38;font-size:14px}
+/* Download controls and preview text load after the page styles. */
+html body:not(.leader) :is(.download-tools-copy p,.download-status,.download-fallback){color:var(--read-muted);font-size:14px;line-height:1.8}
+html body:not(.leader) :is(.coffee-download-buttons button,.download-save,.download-open,.download-share,.download-close){color:var(--read-link);font-size:14px}
+html body:not(.leader) .download-status.is-error{color:#8b332b}
+/* Leader guidance sits on a pale surface: use dark ink, including its inherited headings. */
+html body.leader #guide{background:#f3f7f1;color:var(--read-ink)}
+html body.leader #guide :is(h2,h3,h4,strong,.eyebrow,.number-kicker){color:var(--read-ink)}
+html body.leader #guide :is(p,small,span,.guide-note){color:var(--read-text)}
+html body.leader #guide :is(.eyebrow,.number-kicker,.guide-note){font-size:14px;line-height:1.8}
+html body.leader #guide .guide-head>p{font-size:16px;line-height:1.9}
+html body.leader #guide :is(.guide-option p,.guide-option small,.guide-option span){font-size:14px;line-height:1.85}
+html body.leader #guide .guide-option svg{color:var(--read-link)}
+html body.leader :is(.detail-size-label,.detail-estimate,.selection-help,.selection-item p,.selection-item .quantity,.draft-label,.material-library>p,.material-preview>p,.material-note,.material-note strong,.promo-copy p,.learn-source,.hero-copy>p,.curation-intro p,.curated-item small,.guide-intro p,.result-line,.selection-materials,.selection-help){font-size:14px;line-height:1.8;color:var(--read-text)}
+html body.leader :is(.detail-facts dt,.agtron-card p,.price-caption,.reference-note,.card-cup,.source-links,.estate-gallery figcaption,.profile-tags span,.material-actions small,.sheet-subtitle){color:var(--read-muted);font-size:14px;line-height:1.8}
+html body.leader :is(.primary,.selection-bar button){background:var(--read-control);color:#fff}
+html body.leader .selection-bar{background:#263f53;color:#fff}
+html body.leader .selection-bar :is(strong,small){color:#fff;font-size:14px}
+html body.leader .selection-bar button{background:#f3f7f1;color:var(--read-ink)}
+html body.leader .toast{background:#263f53;color:#fff;font-size:14px}
+@media(max-width:700px){
+ html body:is(body,[data-site-root],.leader) :is(.origin-copy,.recipe-text,.process-note,.detail-description,.origin-story,.taste-section p,.fold-body p,.learn-intro,.product-summary){font-size:15px;line-height:1.9}
+ html body.leader #guide .guide-head>p{font-size:15px}
+}
+/* Dark surfaces keep light text; do not inherit pale-surface muted colours. */
+html body.leader :is(.material-entry,.material-entry:hover,.profile-tags .milk-tag){background:var(--read-control);border-color:var(--read-control);color:#fff}
+html body.leader :is(.material-entry,.material-entry small,.profile-tags .milk-tag,.profile-tags .milk-tag small){color:#fff;font-size:14px}
+html body.leader :is(.leader-prices .price.secondary,.leader-prices .price.secondary small){color:var(--read-text)}
+html body.leader .price small{color:inherit;font-size:14px}
+html body.leader :is(.card-body small,.detail-sheet small){color:var(--read-muted);font-size:14px;line-height:1.7}
+html body.leader :is(.primary small,.material-entry small,.profile-tags .milk-tag small){color:#fff}
+html body.leader .selected-filter{font-size:14px;color:var(--read-link)}
+html body.leader .selected-filter:before{border-color:#6a805e}
+html body.leader .selected-filter[aria-pressed=true]{background:var(--read-control);color:#fff}
+html body.leader .selected-filter[aria-pressed=true]:before{color:#fff;border-color:#fff}
+/* Customer shelf and map metadata also need readable ink, independently of body attributes. */
+html body:not(.leader) .wordmark small{font-size:11px;line-height:1.4;color:var(--read-muted)}
+html body:not(.leader) .site-header nav button{font-size:14px;color:var(--read-link)}
+html body:not(.leader) .site-header nav :is(small,b){font-size:13px;color:inherit}
+html body:not(.leader) :is(.brand-title>p small,.intro-aside p,.origin-quantity,.map-caption>p,.origin-countries span,.bean-price small,.gallery-hint,.shelf-footnote){color:var(--read-muted);font-size:13px;line-height:1.8}
+html body:not(.leader) .brand-title>p small{font-size:14px}
+html body:not(.leader) .map-views button{font-size:13px;color:var(--read-link)}
+html body:not(.leader) .map-views button[aria-pressed=true]{color:var(--read-ink)}
+html body:not(.leader) .origin-countries button{font-size:20px;color:var(--read-link);border-color:#829178}
+html body:not(.leader) :is(.bean-flavor.flavor-tags,.bean-flavor .flavor-tag,.flavor-tag){color:var(--read-muted);font-size:14px;line-height:1.8}
+html body:not(.leader) .site-footer :is(p,a,button,small){font-size:14px;line-height:1.8;color:var(--read-muted)}
+html body:not(.leader) .origin-pin .origin-count{font-size:12px;fill:#52664b;color:#52664b}
+html body:not(.leader) .origin-pin .origin-english{font-size:12px;fill:#52664b;color:#52664b}
+/* Disabled choices stay legible; their pale fill and disabled semantics indicate state. */
+html body:is(body,[data-site-root],.leader) :is(button:disabled,.material-actions button:disabled,.wheel-label:disabled){opacity:1;cursor:default}
+html body:not(.leader) .site-dialog .stepper button:disabled{opacity:1;color:#596b52;background:#f3f5ef;box-shadow:none}
+html body:not(.leader) .site-dialog .dialog-add:disabled{opacity:1;background:#e4eadf;color:#52664b;border-color:#829178;box-shadow:none}
+/* Supporting text in the leader's learning and price tools uses the same readable palette. */
+html body.leader{--soft:#596b52;--accent:#3e623e}
+html body.leader :is(.equipment-entry small,.leader-gain,.detail-arrow,.wheel-result p,.wheel-result small,.wheel-label,.roast-guide p){color:var(--read-muted)}
+html body.leader :is(.equipment-entry small,.leader-gain,.wheel-result p,.wheel-result small,.wheel-label){font-size:14px;line-height:1.8}
+html body.leader .wheel-buttons button{color:var(--read-link)}
+html body.leader .wheel-buttons button[aria-pressed=true]{background:var(--read-control);color:#fff}

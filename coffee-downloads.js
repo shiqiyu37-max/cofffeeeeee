@@ -8,6 +8,56 @@
   const types={origin:'产地介绍',brew:'冲煮方案'};
   const textOf=v=>typeof v==='string'?v:String(v?.value||v?.text||'');
   const uniq=values=>[...new Set(values.map(textOf).filter(Boolean))];
+  const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const siteRoot=document.body.dataset.siteRoot||'.';
+  const imageUrl=src=>siteRoot+'/'+String(src||'').replace(/^\.\//,'');
+  const photoScope=row=>uniq([row.scope,row.note]).filter(value=>!/(?:等比|压缩|原比例|未裁切|按页面宽度)/.test(value)||/论文|面板/.test(value)).join(' ');
+  function originHtml(p){
+    const rows=p.origin.blocks||[],firstPhoto=rows.find(row=>row.type==='photo');
+    const firstParagraph=rows.find(row=>row.type==='paragraph');
+    const intro=firstParagraph?.text||(p.summary||[]).join(' ');
+    const photo=(row,eager=false)=>{
+      const attribution=[row.credit,row.sourceName,row.license].filter(Boolean).map(escapeHtml).join(' · ');
+      const scope=photoScope(row);
+      const links=[row.sourceUrl?'<a href="'+escapeHtml(row.sourceUrl)+'" target="_blank" rel="noopener noreferrer">原图来源</a>':'',row.licenseUrl?'<a href="'+escapeHtml(row.licenseUrl)+'" target="_blank" rel="noopener noreferrer">许可说明</a>':''].filter(Boolean).join(' · ');
+      return '<figure class="origin-photo" style="max-width:'+Number(row.width)+'px;margin-inline:auto"><a href="'+escapeHtml(imageUrl(row.src))+'" target="_blank" rel="noopener" aria-label="查看大图：'+escapeHtml(row.alt||row.caption)+'"><img src="'+escapeHtml(imageUrl(row.src))+'" alt="'+escapeHtml(row.alt||row.caption)+'" width="'+Number(row.width)+'" height="'+Number(row.height)+'" loading="'+(eager?'eager':'lazy')+'" decoding="async"></a><figcaption><span class="origin-photo-title">'+escapeHtml(row.caption)+'</span>'+(scope?'<span class="origin-photo-note">'+escapeHtml(scope)+'</span>':'')+(attribution||links?'<details class="origin-photo-credit"><summary>图片来源</summary>'+attribution+(links?'<div>'+links+'</div>':'')+'</details>':'')+'</figcaption></figure>';
+    };
+    const keys=[['庄园 / 来源节点','庄园 / 处理站 / 来源','来源节点','原料来源','拼配组分'],['品种'],['海拔'],['处理方式']];
+    const facts=keys.map(labels=>(p.basic||[]).find(row=>labels.includes(row.label)&&row.status!=='missing'&&row.value&&!/未提供|待.*确认/.test(row.value))).filter(Boolean);
+    const factHtml=facts.length?'<dl class="origin-fact-strip">'+facts.map(row=>'<div><dt>'+escapeHtml(keys[0].includes(row.label)?'来源':row.label)+'</dt><dd>'+escapeHtml(row.value)+'</dd></div>').join('')+'</dl>':'';
+    let html='<div class="origin-editorial" data-origin-product="'+escapeHtml(p.id)+'"><div class="origin-lead"><div class="origin-lead-copy"><p class="origin-kicker">从产地开始</p><p>'+escapeHtml(intro)+'</p>'+factHtml+'</div>'+(firstPhoto?photo(firstPhoto,true):'')+'</div>';
+    let imageGroup=[],textGroup='';
+    const flushText=()=>{if(textGroup){html+='<div class="origin-text-section">'+textGroup+'</div>';textGroup='';}};
+    const flushImages=()=>{if(imageGroup.length){html+='<div class="origin-photo-row">'+imageGroup.join('')+'</div>';imageGroup=[];}};
+    for(const row of rows){
+      if(row===firstPhoto||row===firstParagraph)continue;
+      if(row.type==='photo'){flushText();imageGroup.push(photo(row));continue;}
+      flushImages();
+      if(row.type==='heading')textGroup+='<h3>'+escapeHtml(row.text)+'</h3>';
+      else if(row.type==='steps')textGroup+='<ol class="origin-process-steps">'+(row.items||[]).map(value=>'<li>'+escapeHtml(value)+'</li>').join('')+'</ol>';
+      else if(row.type==='link')textGroup+='<p><a href="'+escapeHtml(row.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(row.text)+' ↗</a></p>';
+      else textGroup+='<p>'+escapeHtml(row.text)+'</p>';
+    }
+    flushText();flushImages();
+    const links=p.origin.sources||[];
+    if(links.length)html+='<div class="origin-source-links"><p>继续看产地</p>'+links.map(row=>'<a href="'+escapeHtml(row.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(row.title)+' ↗</a>').join('')+'</div>';
+    return html+'</div>';
+  }
+  function mountOrigin(){
+    const p=products.get(document.body.dataset.productId),section=document.getElementById('origin');
+    if(!p||!section||!(p.origin.blocks||[]).some(row=>row.type==='photo'))return;
+    const heading=section.querySelector('.section-heading');
+    if(!heading)return;
+    [...section.children].forEach(child=>{if(child!==heading)child.remove();});
+    section.insertAdjacentHTML('beforeend',originHtml(p));
+    section.dataset.illustrated='true';
+    document.querySelectorAll('.source-credits p').forEach(note=>{
+      if(note.textContent.includes('2026年9月产品资料'))note.textContent='产地与风味资料按供方原始记录整理，实拍范围与来源见图注。黏土主图为风味艺术示意。';
+    });
+  }
+  if(!document.querySelector('link[data-origin-story-style]')){
+    const style=document.createElement('link');style.rel='stylesheet';style.href=siteRoot+'/origin-story.css';style.dataset.originStoryStyle='true';document.head.append(style);
+  }
   const font=(size,weight=400,hand=false)=>`${weight} ${size}px ${hand?HAND:BODY}`;
   const neutralOriginText=value=>String(value??'').replaceAll('照片中的塔拉珠','塔拉珠地区').replaceAll('产地照片记录了','产地资料记录了').replaceAll('照片记录了耶加雪菲','产地资料记载了耶加雪菲');
   const roastContext={
@@ -74,29 +124,31 @@
         for(const box of pair){
           ops.push({kind:'box',x:box.x,y:y-5,width,height,color:box.f.status==='missing'?'#f7f8f5':'#f3f6f1'});
           let by=y+20;
-          for(const label of box.labels){ops.push({kind:'text',text:label,x:box.x+pad,y:by,font:font(26),size:26,color:'#819078'});by+=36;}
+          for(const label of box.labels){ops.push({kind:'text',text:label,x:box.x+pad,y:by,font:font(26),size:26,color:'#596b52'});by+=36;}
           by+=12;
           for(const row of box.lines){
             ctx.font=font(34);
-            ops.push({kind:'text',text:row,x:box.x+pad,y:by,font:font(34),size:34,color:box.f.status==='missing'?'#7b8476':'#3f5b40'});
+            ops.push({kind:'text',text:row,x:box.x+pad,y:by,font:font(34),size:34,color:box.f.status==='missing'?'#596b52':'#3f5b40'});
             bounds.push({text:row,x:box.x+pad,width:ctx.measureText(row).width,right:box.x+pad+ctx.measureText(row).width,y:by,size:34});by+=49;
           }
         }
         y+=height+gap;
       }
       y+=4;
-      for(const [value,labels] of missing)text(labels.join('、')+'：'+value.replace(/。$/,'')+'。',{size:32,line:51,color:'#7e8877'});
+      for(const [value,labels] of missing)text(labels.join('、')+'：'+value.replace(/。$/,'')+'。',{size:32,line:51,color:'#596b52'});
     };
-    const records=rows=>{for(const row of rows||[]){text(row.label,{size:29,weight:600,line:44,gap:5,color:'#7d8e72'});text(row.value);}};
+    const records=rows=>{for(const row of rows||[]){text(row.label,{size:29,weight:600,line:44,gap:5,color:'#52664b'});text(row.value);}};
     const picture=row=>{
       const image=photos[row.src],width=Number(image?.naturalWidth||image?.width||row.width),height=Number(image?.naturalHeight||image?.height||row.height);
       if(!row.src||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)throw new Error('产地照片尺寸缺失');
-      const displayHeight=CW*height/width;
-      y+=14;ops.push({kind:'photo',src:row.src,x:M,y,width:CW,height:displayHeight});y+=displayHeight+17;
+      const displayWidth=Math.min(CW,width),displayHeight=displayWidth*height/width;
+      y+=14;ops.push({kind:'photo',src:row.src,x:M+(CW-displayWidth)/2,y,width:displayWidth,height:displayHeight});y+=displayHeight+17;
       if(row.caption)text(row.caption,{size:27,line:42,gap:6,color:'#5d7354'});
+      if(photoScope(row))text(photoScope(row),{size:25,line:40,gap:8,color:'#596b52'});
       const credit=[row.credit,row.sourceName,row.license].filter(Boolean).join(' · ');
-      if(credit)text('图片来源：'+credit,{size:23,line:36,gap:4,color:'#8a9682'});
-      if(row.sourceUrl)text(row.sourceUrl,{size:21,line:33,gap:18,color:'#98a18f'});
+      if(credit)text('图片来源：'+credit,{size:23,line:36,gap:4,color:'#596b52'});
+      if(row.sourceUrl)text(row.sourceUrl,{size:21,line:33,gap:18,color:'#596b52'});
+      if(row.licenseUrl)text('许可：'+row.licenseUrl,{size:21,line:33,gap:18,color:'#596b52'});
     };
     const blocks=rows=>{for(const row of rows||[]){
       if(row.type==='photo')picture(row);
@@ -104,18 +156,23 @@
       else if(row.type==='steps')for(const [i,value] of (row.items||[]).entries())text(`${i+1}. ${value}`);
       else text(row.text);
     }};
-    text('海市咖啡  /  HAISHI COFFEE',{size:27,line:44,gap:35,color:'#7f8c79'});
+    text('海市咖啡  /  HAISHI COFFEE',{size:27,line:44,gap:35,color:'#596b52'});
     const titleY=y;text(p.name,{size:78,line:100,gap:0,hand:true,color:'#2f4e39'});
     ctx.font=font(78,400,true);const nameWidth=Math.min(CW,Math.max(...wrap(ctx,p.name,CW).map(t=>ctx.measureText(t).width)));
     ops.push({kind:'clay',x:M,y:y+4,width:nameWidth,color:p.accent||'#ccd8c1'});y+=39;
     text(types[type],{size:42,weight:500,line:62,gap:18,color:'#5b7152'});
-    const origin=p.basic.find(f=>f.label==='国家与产区');if(origin)text(origin.value,{size:29,line:46,gap:21,color:'#8a977f'});
+    const origin=p.basic.find(f=>f.label==='国家与产区');if(origin)text(origin.value,{size:29,line:46,gap:21,color:'#596b52'});
     paragraphs(p.summary);
+    const heroPhoto=type==='origin'?p.origin.blocks.find(row=>row.type==='photo'):null;
+    if(heroPhoto)picture(heroPhoto);
     heading('基本信息');fields(p.basic);
     if(p.disclosures.length){heading('处理说明');paragraphs(p.disclosures);}
     if(type==='origin'){
-      heading('产地介绍');
-      if(p.origin.blocks.length)blocks(p.origin.blocks);else text(p.origin.missingMessage||'本批未提供产地介绍。');
+      const compact=value=>String(value||'').replace(/[\s。·｜]/g,'');
+      const summaryText=new Set((p.summary||[]).map(compact));
+      const originRows=p.origin.blocks.filter(row=>row!==heroPhoto&&!(row.type==='paragraph'&&summaryText.has(compact(row.text))));
+      if(originRows.length){if(originRows[0].type!=='heading')heading('产地介绍');blocks(originRows);}
+      else if(!heroPhoto)text(p.origin.missingMessage||'本批未提供产地介绍。');
       const blockKey=block=>block.type==='photo'?'photo:'+block.src:block.text;
       const existing=new Set(p.origin.blocks.map(blockKey));
       const extra=p.origin.processNotes.filter(b=>b.type==='steps'||!existing.has(blockKey(b)));
@@ -124,27 +181,27 @@
       heading('冲煮参数');
       const status={supplier_reference:'供方参考配方',reference_pending_batch_test:'参考参数 · 本批次待验证',not_provided:'本批未提供经确认的冲煮参数'}[p.brew.status];
       if(p.brew.statusStatements.length)paragraphs(p.brew.statusStatements);
-      else if(status)text(status,{size:30,line:46,gap:18,color:'#7e8d75'});
+      else if(status)text(status,{size:30,line:46,gap:18,color:'#596b52'});
       paragraphs(p.brew.usage);
       const compact=value=>String(value).replace(/\s+/g,'');
       const gridParameters=p.brew.parameters.filter(row=>!['注水步骤','总萃取时长'].includes(row.label)||!p.brew.recipeLines.some(line=>compact(line).includes(compact(row.value))));
       if(gridParameters.length)fields(gridParameters);
-      if(p.brew.missingFields.length)text(p.brew.missingFields.join('、')+'：本批未提供。',{size:32,line:51,color:'#7e8877'});
+      if(p.brew.missingFields.length)text(p.brew.missingFields.join('、')+'：本批未提供。',{size:32,line:51,color:'#596b52'});
       if(p.brew.recipeLines.length){heading('配方与操作记录');paragraphs(p.brew.recipeLines);}
       paragraphs(p.brew.notes);
       heading(p.roast.referenceBatch?'烘焙参数 · 参考批次':'烘焙参数');
-      if(roastContext[p.id])text(roastContext[p.id],{size:31,line:50,color:'#7e8d75'});
-      if(p.roast.referenceBatch)text('以下为参考批次记录，当前烘焙安排以下单确认信息为准。',{size:31,line:50,color:'#7e8d75'});
+      if(roastContext[p.id])text(roastContext[p.id],{size:31,line:50,color:'#596b52'});
+      if(p.roast.referenceBatch)text('以下为参考批次记录，当前烘焙安排以下单确认信息为准。',{size:31,line:50,color:'#596b52'});
       fields(p.roast.parameters);
-      text('烘焙时间、烘焙温度：本批未提供。',{size:32,line:51,color:'#7e8877'});
+      text('烘焙时间、烘焙温度：本批未提供。',{size:32,line:51,color:'#596b52'});
       paragraphs(p.roast.notes);
     }
     heading(type==='brew'?'萃取与风味记录':'风味记录');
     if(p.flavor.summary)text(p.flavor.summary,{size:38,line:58,gap:22,color:'#49673f'});
     records(p.flavor.records);paragraphs(p.flavor.notes);
     y+=30;ops.push({kind:'rule',x:M,y,width:CW});y+=31;
-    text('海市咖啡 · 精品咖啡豆',{size:27,line:42,gap:4,color:'#84917b'});
-    text('资料按网站公开记录整理 · '+String(p.updatedDate||data.date||'').replaceAll('-','.'),{size:25,line:40,gap:0,color:'#98a18f'});
+    text('海市咖啡 · 精品咖啡豆',{size:27,line:42,gap:4,color:'#596b52'});
+    text('资料按网站公开记录整理 · '+String(p.updatedDate||data.date||'').replaceAll('-','.'),{size:25,line:40,gap:0,color:'#596b52'});
     const height=Math.ceil(y+60);
     return{width:W,height,ops,bounds,photos:ops.filter(op=>op.kind==='photo'),id:p.id,type,titleY};
   }
@@ -243,7 +300,8 @@
     header.after(panel);
     panel.addEventListener('click',event=>{const button=event.target.closest('[data-coffee-download]');if(button&&!button.disabled)open(id,button.dataset.coffeeDownload,button);});
   }
-  window.HaishiDownloads={render,layout,wrap,open,products};
+  window.HaishiDownloads={render,layout,wrap,open,products,originHtml};
+  mountOrigin();
   mount();
   window.addEventListener('pagehide',event=>{if(objectUrl&&!event.persisted)URL.revokeObjectURL(objectUrl);});
 })();

@@ -92,6 +92,7 @@ html{scroll-padding-top:96px}body{font-size:15px;line-height:1.7}button,a{transi
 </style>
 <style>.product-card.is-new-launch .cover-button{aspect-ratio:1}.product-card.is-new-launch .cover-button img{object-fit:contain}.material-actions a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;font-size:12px;text-align:center}.profile-tags span{overflow-wrap:anywhere}</style>
 <style id="canonical-product-assets">@font-face{font-family:HaishiHand;src:url('assets/MaShanZheng-Display.woff2') format('woff2');font-display:swap}.hero-visual{background:#fff}.hero-visual img{object-fit:contain;object-position:center}.cover-button{aspect-ratio:1}.cover-button img,.curated-item img,.detail-hero img,.selection-thumb{object-fit:contain}.detail-hero img{height:auto;aspect-ratio:1}.curated-item img{height:auto;aspect-ratio:1}.selection-thumb{width:58px;height:58px}.size-btn,.price,.price small,.leader-gain,.selected-price,.selection-totals,.quantity{font-family:var(--sans);font-variant-numeric:tabular-nums}.estate-gallery a{text-decoration:underline;text-underline-offset:3px}.detail-flavor-list{flex-wrap:wrap}.flavor-note{min-width:0}.material-preview img{height:auto}@media(max-width:600px){.selection-thumb{width:44px;height:44px}.curated-item img{aspect-ratio:1;height:auto}.detail-hero img{height:auto}}</style>
+<link rel="stylesheet" href="readability.css">
 </head>
 <body class="leader" data-role="leader">
 <a class="skip-link" href="#catalog">跳到咖啡豆单</a>
@@ -141,7 +142,7 @@ html{scroll-padding-top:96px}body{font-size:15px;line-height:1.7}button,a{transi
   let selectedOnly = false;
   let query = '';
   let detailId = null;
-  let detailTab = "materials";
+  let detailTab = "origin";
   let lastFocused = null;
   let copyReturn = null;
   let toastTimer;
@@ -337,16 +338,7 @@ html{scroll-padding-top:96px}body{font-size:15px;line-height:1.7}button,a{transi
   window.HaishiPartnerMaterials={makeMaterial,materialExtension,materialTitle};
 
   function originBlock(p) {
-    const data=p.sharedData;
-    const photo=row=>'<figure><img src="'+esc(assetUrl(row.src))+'" alt="'+esc(row.alt||row.caption)+'" loading="lazy" width="'+row.width+'" height="'+row.height+'"><figcaption>'+esc(row.caption)+(row.credit?' · '+esc(row.credit):'')+(row.sourceName?' · '+esc(row.sourceName):'')+(row.sourceUrl?' · <a href="'+esc(row.sourceUrl)+'" target="_blank" rel="noopener noreferrer">原图来源</a>':'')+(row.licenseUrl?' · <a href="'+esc(row.licenseUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(row.license)+'</a>':'')+'</figcaption></figure>';
-    let copy='';
-    for(const row of data.origin.blocks){
-      if(row.type==='heading')copy+='<h4>'+esc(row.text)+'</h4>';
-      else if(row.type==='photo')copy+='<div class="estate-gallery">'+photo(row)+'</div>';
-      else if(row.type==='steps')copy+='<ol>'+row.items.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ol>';
-      else copy+='<p>'+esc(row.text)+'</p>';
-    }
-    return '<section class="origin-reading"><h3>产地档案</h3><dl class="detail-facts">'+data.basic.map(row=>'<div><dt>'+esc(row.label)+'</dt><dd>'+esc(row.value)+'</dd></div>').join('')+'</dl><div class="origin-story">'+copy+'</div><a class="text-link" href="beans/'+p.id+'.html?origin=all#origin">查看完整产地介绍 ↗</a></section>';
+    return '<section class="origin-reading"><h3>产地介绍</h3>'+window.HaishiDownloads.originHtml(p.sharedData)+'<a class="text-link" href="beans/'+p.id+'.html?origin=all#origin">查看完整产地介绍 ↗</a></section>';
   }
   function sizeButtons(p, scope) {
     return p.sizes.map(s => '<button class="size-btn" type="button" data-action="size" data-id="'+esc(p.id)+'" data-grams="'+s.grams+'" data-scope="'+scope+'" aria-pressed="'+(selectedSizes.get(p.id)===s.grams)+'" aria-label="'+esc(p.name)+' '+s.grams+'克">'+weightLabel(s.grams)+'</button>').join('');
@@ -440,7 +432,7 @@ html{scroll-padding-top:96px}body{font-size:15px;line-height:1.7}button,a{transi
   }
   function renderDetail(p) {
     const s=selectedSku(p),f=p.profile;
-    const tabs=[['materials','图片与文案'],['taste','风味与冲煮'],['origin','产地与处理']];
+    const tabs=[['origin','产地介绍'],['taste','风味与冲煮'],['materials','图片与文案']];
     byId('detail-content').innerHTML='<div class="detail-hero"><img src="'+productArt(p)+'" alt="'+esc(p.name)+'商品风味卡" width="600" height="440"><div><p class="detail-origin">'+esc(p.origin)+'</p><h2 id="detail-title">'+esc(p.name)+'</h2>'+profileTags(p)+'<p class="detail-description">'+esc(f.guideText||f.pitch)+'</p></div></div><div class="detail-trade"><div class="detail-specs"><div class="detail-size-label">选择规格</div><div class="size-row">'+sizeButtons(p,'detail')+'</div>'+addButton(p)+'<p class="detail-estimate">'+cupEstimate(s)+'</p></div><div>'+priceBlock(p,true)+'</div></div><div class="detail-tabs" role="tablist" aria-label="'+esc(p.name)+'详情内容">'+tabs.map(([k,t])=>'<button id="tab-'+k+'" type="button" role="tab" data-action="detail-tab" data-pane="'+k+'" aria-controls="panel-'+k+'" aria-selected="'+(k===detailTab)+'" tabindex="'+(k===detailTab?0:-1)+'">'+t+'</button>').join('')+'</div><section class="detail-panel" id="panel-materials" role="tabpanel" aria-labelledby="tab-materials" data-pane="materials" '+(detailTab==='materials'?'':'hidden')+'>'+materialsBlock(p)+'</section><section class="detail-panel" id="panel-taste" role="tabpanel" aria-labelledby="tab-taste" data-pane="taste" '+(detailTab==='taste'?'':'hidden')+'>'+flavorNotes(p)+disclosureBlock(p)+'<section class="taste-story"><div class="reading-heading"><h3>这一杯的风味</h3>'+readingSketch('flavor')+'</div>'+tasteBlock(p)+'</section>'+brewBlock(p)+agtronBlock(p)+'</section><section class="detail-panel" id="panel-origin" role="tabpanel" aria-labelledby="tab-origin" data-pane="origin" '+(detailTab==='origin'?'':'hidden')+'>'+originBlock(p).replace('<details class="info-fold">','<details class="info-fold" open>')+'</section>';
   }
   const customerCopyOverrides = {"item-08":"🌼 平时喜欢喝手冲，想找一支花香、果香都比较清楚的，可以看看【74158】～\n\n这支来自埃塞俄比亚西达摩的亚耶处理站，水洗处理，本批烘焙度待确认。74158也是它的品种名字。\n\n白花和杏桃的香气，带着茉莉青提那种酸酸甜甜的感觉，喝完还会留一点蜜香红茶的味道。喜欢清爽一点、有水果酸甜的，这支可以试试～🍑","item-07":"喜欢黑巧和烤坚果风味的，可以看看蓝山·脂玉。牙买加斯东尼庄园的水洗铁比卡，口感饱满，带微酸的橙皮干与焦糖奶油余韵。","item-09":"喜欢荔枝、百香果和黄桃这类果香的，可以试试花间。哥伦比亚圣莫尼卡庄园的卡斯蒂略，本期采用酵母增味水洗，属于增味处理咖啡。","item-13":"🍐 想喝好一点的手冲，又喜欢梨子、柑橘和红茶这类清爽风味的，可以看看【熵减】。\n\n哥斯达黎加科利马庄园的红蜜瑰夏，雪梨、甜橙，喝到后面有红茶感；放凉一点，还能找找油桃、青芒果的风味。\n\n喜欢满庭芳、想换一支瑰夏喝的，这次可以试试它～","item-14":"平时手冲喜欢喝浓一点的，这次可以选定风波 ☕\n哥斯达黎加米拉珠庄园的卡杜拉，红蜜处理、中深焙。黑巧和烤榛子的香气很明显，还带着深色浆果、果干的酸甜。\n🌰 喜欢坚果巧克力这一路，又想喝到一点果香的，可以试试它。","item-15":"想试试花香清爽的瑰夏，可以看看这支美景瑰夏 🌼\n哥伦比亚慧兰的水洗瑰夏，白葡萄、青柠和甜橙的酸甜里，带着茉莉和姜花的香气。\n🍇 手冲一杯，别急着喝完。凉一点再喝，还能找到蜜香红茶和葡萄柚的味道。","item-10":"喜欢桂花香、平时喝浓缩或奶咖的，可以看看【月中桂树】。浓缩里有桂花、绿茶与蜂蜜的风味，加奶后是桂花、椰子和花蜜。这支为增味拼配，中浅焙。","item-11":"每天那杯拿铁想换成酒香口味，可以试试【阵雨】☕\n\n加奶喝，香草奶油里带着威士忌和榛子的香气；喜欢喝浓缩的，还能找找橡木和果脯的味道。\n\n这支拼配里有雪莉酒桶增味处理的豆子。","item-01":"喜欢酒香、又想慢慢冲一杯的，看看【特批雪莉】🥃\n\n这支来自洪都拉斯莫卡庄园，采用雪莉酒桶增味处理。香草、浆果，喝完还有奶油一样的余韵。\n\n可以留一点放凉再喝，酒香会更明显，前后对比着尝尝。","item-02":"平时喜欢黑巧、坚果这一路的，可以选【典藏曼特宁】☕\n\n苏门答腊的湿刨豆，焦糖甜感里带着黑巧和烤榛子，喝起来比较醇厚，还有一点雪松、香料的气息。\n\n手冲想喝厚实一点，或者平时喜欢加奶，都可以看看它。","item-03":"喜欢荔枝香、想换杯果香手冲的，看看【丹荔盏】🍈\n\n这支来自云南保山，荔枝香很鲜明，还带着青提、蜜瓜和花蜜的甜香；喜欢加奶喝的，也可以试试。\n\n它采用增味厌氧水洗处理。","item-04":"平时爱喝蓝莓、葡萄这类果香的，可以试试【如梦令】🫐\n\n云南孟连的增味厌氧水洗豆，蓝莓香很浓，带着葡萄汁、花香和蜜饯的甜感。\n\n周末慢慢冲一杯，边喝边找找蓝莓奶油蛋糕的味道。","item-05":"家里有意式机，平时常做拿铁的，可以选【银河高速公路】🥛\n\n埃塞俄比亚西达摩的日晒豆，加奶有太妃糖、黄油饼干和烤杏仁的味道，喜欢这个口味的可以试试。\n\n不加奶喝浓缩，则是橘皮、坚果和莓干的风味。","item-17":"喜欢青梅、李子那种酸酸甜甜的，试试【青梅引】🍋\n\n这支肯尼亚喝起来很明亮，青梅、李子之后，还有葡萄柚和沃柑的香气，最后留一点蜜香红茶的余味。\n\n☕ 想喝一杯清爽、有果汁感的黑咖啡，就选它。","item-18":"下午想喝点甜香的，给自己冲一杯【胭脂雪】🍓\n\n奶油草莓的香气很明显，接着有蜜桃、蓝莓酱，闻着就有水果甜点那味儿。\n\n这支云南豆做了增味厌氧日晒，适合喜欢浓郁果香、想尝点不一样的朋友。","item-20":"喜欢梨香和莓果酱风味的，可以看看暮山莓。来自云南孟连天宇庄园，卡蒂姆，厌氧日晒；风味描述从啤梨、巨峰葡萄到蓝莓酱，还带着发酵苹果酒和一点木质气息。","item-23":"喜欢草莓、葡萄和花香的，可以看看春野颂。来自埃塞俄比亚圣塔维尼，74158/74110，厌氧日晒；风味描述有葡萄、红草莓、菠萝和百香果，伴着玫瑰花香，延伸到红酒梨的气息。","item-25":"喜欢核果香和花香的，可以看看晴杏。来自哥斯达黎加蒙特科佩庄园，瑰夏，暗房控温日晒；风味描述有黄杏、芭乐、奇异果和鸡蛋花，延伸到青芒与蜜瓜。","item-27":"日常做浓缩或奶咖，喜欢可可、榛子和太妃糖风味的，可以看看晚炉。埃塞西达摩sayisa日晒原料60%，搭配印尼卡亚纳黄金曼特宁40%，中深焙。本款仅5kg整批销售，不开放小规格。\n\n仅按5kg整批售卖，不拆分。","item-29":"喜欢莓果和咸甜奶香风味的，可以看看森酪。云南孟连天宇庄园，厌氧日晒，中浅焙意式SOE；浓缩风味有蓝莓酱、菠萝与扁柏木，奶咖风味有黄油威化饼、咸芝士和莓果。本款仅5kg整批销售，不开放小规格。\n\n仅按5kg整批售卖，不拆分。","item-31":"喜欢清爽花香和茶感的，可以试试梨花白。巴拿马蕾莉达庄园的水洗瑰夏，茉莉花茶、青提和油桃的风味，降温后带出伯爵茶与秋月梨的甜感。","item-30":"喜欢莓果甜香的，可以试试莓花酿。哥斯达黎加里文斯庄园的黑蜜瑰夏，草莓、妮娜葡萄和树莓果酱的风味，带着花香与一点红酒般的发酵感。","item-32":"喜欢紫色水果风味的，可以看看紫野。这支肯尼亚日晒有西梅、蓝莓和巨峰葡萄的风味，伴着轻盈花香，降温后会带出百香果与玫瑰提的酸甜。","item-33":"喜欢茶感的，可以试试柚山青。萨尔瓦多圣罗莎庄园的水洗帕卡马拉，有乌龙茶般的口感，柚子、西梅和黄糖的风味，收尾略带榛仁巧克力。","item-34":"想喝柔和一点的水果酸甜，可以试试踏青。尼加拉瓜足迹庄园的H1，采用冷房厌氧日晒，山楂、杨梅与红提的风味，带着坚果奶油般的口感和淡淡柠檬红茶气息。","item-35":"喜欢柑橘和白花香的，可以试试橘白。这支古吉格兰纳庄园的水洗瑰夏，有黄柠檬、杏桃和橘子的风味，伴着茉莉、玉兰花香，中温带出柠檬伯爵茶与白葡萄。","item-36":"喜欢柔和奶香口感和茶香的，可以试试栀屿。巴拿马芭芭拉庄园宝藏地块的水洗卡杜艾，夏威夷果、山竹、文旦柚和蜜香绿茶的风味，带着淡淡栀子花香。","item-37":"想找一支平顺的柑橘风味咖啡，可以试试橙野。蒙塔莎处理站的日晒74158，有橙子、沃柑、杏桃和红茶的风味，降温后带出番石榴、草莓和杏脯。","item-38":"喜欢明显蜜桃香的，可以试试桃花照。这支古吉安娜索拉采用酵素增味水洗，有水蜜桃、橘子、荔枝与白草莓的风味，带着白桃乌龙茶和蜜桃牛奶般的口感。\n\n本款采用酵素增味水洗，属于增味处理。","item-39":"喜欢热带水果香的，可以试试金风露。云南保山潞江坝小农契作批次，采用酵素增味水洗，有凤梨、芒果、百香果和凤梨酥的风味，带一点乳酸菌果冻般的酸甜。\n\n本款采用酵素增味水洗，属于增味处理。"};
@@ -501,7 +493,7 @@ html{scroll-padding-top:96px}body{font-size:15px;line-height:1.7}button,a{transi
     if(action==='reset'){filter='all';query='';selectedOnly=false;byId('search').value='';renderGrid();}
     if(action==='browse'){closeOverlay();filter='all';query='';selectedOnly=false;byId('search').value='';renderGrid();byId('catalog').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});byId('search').focus({preventScroll:true});}
     if(action==='size'&&p){const grams=Number(button.dataset.grams);if(!p.sizes.some(s=>s.grams===grams))return;selectedSizes.set(p.id,grams);renderGrid(button.dataset.scope==='card'?{id:p.id,action:'size',grams:grams}:null);if(detailId===p.id){renderDetail(p);const target=byId('detail-content').querySelector('[data-action="size"][data-grams="'+grams+'"]');if(target)target.focus({preventScroll:true});}}
-    if((action==='detail'||action==='materials')&&p){detailId=p.id;detailTab='materials';renderDetail(p);openOverlay('detail-overlay');}
+    if((action==='detail'||action==='materials')&&p){detailId=p.id;detailTab=action==='materials'?'materials':'origin';renderDetail(p);openOverlay('detail-overlay');}
     if(action==='detail-tab'){detailPanel(button.dataset.pane);}
     if(action==='toggle'&&p)toggle(p,Number(button.dataset.grams),button);
     if(action==='selection'){renderSelection();openOverlay('selection-overlay');}

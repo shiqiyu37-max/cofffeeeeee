@@ -1,3 +1,4 @@
+@import url("readability.css");
 :root{--echo-rule:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C105 1 181 9 286 5S460 2 562 5s151 3 238-1' fill='none' stroke='%23d8e3cf' stroke-width='1'/%3E%3C/svg%3E")}
 .echo-bean{position:relative;display:inline-block;flex:0 0 10px;width:10px;height:15px;margin-right:8px;vertical-align:-3px;border-radius:47% 51% 44% 53%;transform:rotate(24deg);background:linear-gradient(145deg,#b5c8a2,#8da47c 65%,#6f875d);box-shadow:inset 1px 1px 1px #e4edda,0 1px 1px #70845920}
 .echo-bean::after{content:'';position:absolute;left:4px;top:2px;width:3px;height:11px;border-left:1px solid #eff5e8;border-radius:55%}
